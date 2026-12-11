@@ -1,0 +1,33 @@
+#include <winver.h>
+
+// resource 1: the exe's icon in Explorer, also used for the window / taskbar (see main.c)
+1 ICON "../res/strike.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "CompanyName", "Strike Series SNES Collection project"
+      VALUE "FileDescription", "Strike Series SNES Collection (unofficial PC port)"
+      VALUE "FileVersion", "0.1.0.0"
+      VALUE "InternalName", "StrikeCollection"
+      VALUE "LegalCopyright", "Unofficial fan port. Game data comes from your own ROMs."
+      VALUE "OriginalFilename", "StrikeCollection.exe"
+      VALUE "ProductName", "Strike Series SNES Collection"
+      VALUE "ProductVersion", "0.1.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
