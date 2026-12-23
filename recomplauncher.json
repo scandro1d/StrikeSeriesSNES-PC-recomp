@@ -31,8 +31,7 @@
   "prepare": {
     "program": ["StrikeCollection.exe"],
     "args": ["--prepare", "--data={data}", "--rom-ds={input:desert}", "--rom-js={input:jungle}", "--rom-us={input:urban}"],
-    "label": "Recompiling the game from your ROM",
-    "done": ["{data}/build/ready.txt"]
+    "label": "Recompiling the game from your ROM"
   },
   "system": { "windows": { "version": "10", "graphics": { "opengl": "3.3" } } },
   "folders": {
