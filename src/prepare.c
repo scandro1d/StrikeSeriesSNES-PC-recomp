@@ -156,11 +156,10 @@ static bool build_game(int game, const char* work, double from, double span) {
 int prepare_main(void) {
   bool todo[GAME_COUNT] = {false}, readable;
   int count = 0, done = 0, current = 0;
-  char build[1100], work[1200], ready[1200], p[1200];
+  char build[1100], work[1200], p[1200];
   if (!g_dataDir[0]) { say("--prepare needs --data=DIR."); return 2; }
   snprintf(build, sizeof(build), "%sbuild", g_dataDir);
   snprintf(work, sizeof(work), "%s\\work", build);
-  snprintf(ready, sizeof(ready), "%s\\ready.txt", build);
   CreateDirectoryW(wide(build), NULL);
 
   // Windows lets go of the lock however this ends, so a cancelled setup never blocks the next one
@@ -188,12 +187,10 @@ int prepare_main(void) {
   }
   if (!count) {
     if (!current) { say("Choose at least one ROM: Desert Strike, Jungle Strike or Urban Strike (USA)."); return 1; }
-    if (!write_text(ready, "ready\n")) { say("Could not write %s.", ready); return 1; }
     say("progress 1 Already built");
     return 0;
   }
 
-  DeleteFileW(wide(ready));
   CreateDirectoryW(wide(work), NULL);
   bool ok = true;
   for (int g = 0; g < GAME_COUNT && ok; g++)
@@ -210,7 +207,6 @@ int prepare_main(void) {
   }
   remove_tree(work);
   if (!ok) return 1;
-  if (!write_text(ready, "ready\n")) { say("Could not write %s.", ready); return 1; }
   say("progress 1 Ready to play");
   return 0;
 }
