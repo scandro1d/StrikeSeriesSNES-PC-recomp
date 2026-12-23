@@ -21,6 +21,7 @@
 #include "launcher.h"
 #include "uifont.h"
 #include "viewer.h"
+#include "game_dll.h"
 
 #define APP_NAME "Strike Series SNES Collection"
 static const double kFrameRate = 21477272.0 / (1364.0 * 262.0);  // NTSC SNES, 60.09 Hz
@@ -34,6 +35,8 @@ static int s_game = -1;                      // game running, -1 = game selectio
 static char s_iniPath[1100];
 
 static void path_join(char* out, size_t n, const char* name) { snprintf(out, n, "%s%s", s_base, name); }
+// files the program writes: next to the exe, or in the data folder a launcher gives (game_dll.h)
+static void data_join(char* out, size_t n, const char* name) { snprintf(out, n, "%s%s", g_dataDir[0] ? g_dataDir : s_base, name); }
 
 // ------------------------------------------------------------------ SHA-1 (ROM check)
 typedef struct { uint32_t h[5]; } Sha1;
@@ -54,7 +57,7 @@ static void sha1_block(Sha1* s, const uint8_t* p) {
   }
   s->h[0] += a; s->h[1] += b; s->h[2] += c; s->h[3] += d; s->h[4] += e;
 }
-static void sha1_hex(const uint8_t* data, size_t len, char out[41]) {
+void sha1_hex(const uint8_t* data, size_t len, char out[41]) {
   Sha1 s = {{0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0}};
   size_t i = 0;
   for (; i + 64 <= len; i += 64) sha1_block(&s, data + i);
@@ -71,7 +74,7 @@ static void sha1_hex(const uint8_t* data, size_t len, char out[41]) {
 }
 
 // ------------------------------------------------------------------ ROM loading
-static uint8_t* read_file(const char* path, int* size) {
+uint8_t* read_file(const char* path, int* size) {
   FILE* f = fopen(path, "rb");
   if (!f) return NULL;
   fseek(f, 0, SEEK_END);
@@ -85,7 +88,7 @@ static uint8_t* read_file(const char* path, int* size) {
 }
 
 // SHA-1 of the ROM without a copier header (some dumps carry an extra 512-byte header)
-static bool rom_matches(const uint8_t* d, int n, const char* sha1) {
+bool rom_matches(const uint8_t* d, int n, const char* sha1) {
   char hex[41];
   if (n % 0x8000 == 512) { d += 512; n -= 512; }
   sha1_hex(d, n, hex);
@@ -97,7 +100,8 @@ static bool rom_matches(const uint8_t* d, int n, const char* sha1) {
 static uint8_t* find_rom(int game, int* size, const char** problem) {
   const GameInfo* g = &g_games[game];
   *problem = NULL;
-  if (!g->sha1[0] || !*g->count) { *problem = "This game was built without its ROM - run builder.exe"; return NULL; }
+  GameCode code;
+  if (!game_code(game, &code)) { *problem = "This game was built without its ROM - run builder.exe"; return NULL; }
   char def[1200];
   path_join(def, sizeof(def), g->romFile);
   const char* cands[2] = {g_set.romPath[game], def};
@@ -105,7 +109,7 @@ static uint8_t* find_rom(int game, int* size, const char** problem) {
     if (!cands[i][0]) continue;
     uint8_t* d = read_file(cands[i], size);
     if (!d) continue;
-    if (rom_matches(d, *size, g->sha1)) {
+    if (rom_matches(d, *size, code.sha1)) {
       if (cands[i] != g_set.romPath[game]) snprintf(g_set.romPath[game], sizeof(g_set.romPath[game]), "%s", cands[i]);
       return d;
     }
@@ -122,7 +126,7 @@ static uint8_t* find_rom(int game, int* size, const char** problem) {
       char p[1200];
       path_join(p, sizeof(p), fd.cFileName);
       uint8_t* d = read_file(p, size);
-      if (d && rom_matches(d, *size, g->sha1)) {
+      if (d && rom_matches(d, *size, code.sha1)) {
         FindClose(h);
         snprintf(g_set.romPath[game], sizeof(g_set.romPath[game]), "%s", p);
         return d;
@@ -149,7 +153,7 @@ static void apply_enhancements(void) {
 static void state_path(char* out, size_t n) {
   char nm[64];
   snprintf(nm, sizeof(nm), "%s.state", g_games[s_game].id);
-  path_join(out, n, nm);
+  data_join(out, n, nm);
 }
 
 static void save_state(void) {
@@ -186,7 +190,7 @@ static void save_canvas_bmp(const char* path, const uint32_t* px, int w, int h) 
 
 static void screenshot(int ext) {
   char dir[1100], p[1200];
-  path_join(dir, sizeof(dir), "screenshots");
+  data_join(dir, sizeof(dir), "screenshots");
   CreateDirectoryA(dir, NULL);
   time_t t = time(NULL);
   struct tm* tm = localtime(&t);
@@ -458,12 +462,13 @@ static bool start_game(int game) {
   }
   const GameInfo* g = &g_games[game];
   rt_flush_entries();
-  bool ok = rt_init(rom, size, g->table, *g->count);
+  GameCode code;
+  bool ok = game_code(game, &code) && rt_init(rom, size, code.table, code.count);
   free(rom);
   if (!ok) { menu_toast("Could not load the ROM"); return false; }
   char ep[1100], nm[64];
   snprintf(nm, sizeof(nm), "entries_found_%s.txt", g->id);
-  path_join(ep, sizeof(ep), nm);
+  data_join(ep, sizeof(ep), nm);
   rt_set_entries_path(ep);
   s_game = game;
   g_curGame = game;
@@ -477,6 +482,7 @@ static bool start_game(int game) {
   settings_save(s_iniPath);
   set_title();
   menu_toast("F2 or L3+R3: settings / back to game selection");
+  if (!code.count) menu_toast("Recompiled code not found: running slower. Set the game up again");
   return true;
 }
 
@@ -500,7 +506,7 @@ static void restart_app(void) {
   si.cb = sizeof(si);
   wchar_t cmd[MAX_PATH + 4];
   _snwprintf(cmd, MAX_PATH + 4, L"\"%s\"", exe);
-  if (CreateProcessW(exe, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+  if (CreateProcessW(exe, g_dataDir[0] ? GetCommandLineW() : cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
   }
@@ -902,8 +908,11 @@ int main(int argc, char** argv) {
   char* bp = SDL_GetBasePath();
   snprintf(s_base, sizeof(s_base), "%s", bp ? bp : ".\\");
   SDL_free(bp);
-  path_join(s_iniPath, sizeof(s_iniPath), "strikecollection.ini");
+  launch_data_dir(argc, argv, s_base);
+  data_join(s_iniPath, sizeof(s_iniPath), "strikecollection.ini");
   settings_load(s_iniPath);
+  launch_rom_args(argc, argv);
+  for (int i = 1; i < argc; i++) if (!strcmp(argv[i], "--prepare")) return prepare_main();
   bool test = false;
   for (int i = 1; i < argc; i++) if (!strcmp(argv[i], "--test")) test = true;
   s_noDialogs = test;
@@ -929,7 +938,7 @@ int main(int argc, char** argv) {
     return 1;
   }
   char uiPath[1100];
-  path_join(uiPath, sizeof(uiPath), "strike_ui.bin");
+  data_join(uiPath, sizeof(uiPath), "strike_ui.bin");
   uifont_load(uiPath);
   launcher_init(s_base);
   if (test) return run_test(argc, argv);
@@ -959,7 +968,7 @@ int main(int argc, char** argv) {
   open_audio();
   // diagnostics: strikecollection_log.txt next to the exe (GL driver, display, window)
   char logPath[1100];
-  path_join(logPath, sizeof(logPath), "strikecollection_log.txt");
+  data_join(logPath, sizeof(logPath), g_dataDir[0] ? "logs\\strikecollection.log" : "strikecollection_log.txt");
   FILE* dlog = fopen(logPath, "w");
   if (dlog) {
     SDL_DisplayMode dm;
@@ -1183,7 +1192,7 @@ int main(int argc, char** argv) {
       glReadBuffer(GL_BACK);
       for (int y = 0; y < dh; y++) glReadPixels(0, dh - 1 - y, dw, 1, GL_BGRA, GL_UNSIGNED_BYTE, px + (size_t)y * dw);
       char sp[1200];
-      path_join(sp, sizeof(sp), "snap.bmp");
+      data_join(sp, sizeof(sp), "snap.bmp");
       SDL_Surface* s = SDL_CreateRGBSurfaceWithFormatFrom(px, dw, dh, 32, dw * 4, SDL_PIXELFORMAT_XRGB8888);
       if (s) { SDL_SaveBMP(s, sp); SDL_FreeSurface(s); }
       free(px);
