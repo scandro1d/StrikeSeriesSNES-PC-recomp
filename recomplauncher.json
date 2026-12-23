@@ -1,0 +1,314 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "scandro1d/StrikeSeriesSNES-PC-recomp",
+  "inputs": [
+    {
+      "id": "desert",
+      "label": "Your Desert Strike ROM, USA release (.sfc or .smc)",
+      "formats": [{ "type": "file", "extensions": ["sfc", "smc"] }],
+      "dumps": [{ "name": "USA", "size": 1048576, "crc32": "4ce26787" }]
+    },
+    {
+      "id": "jungle",
+      "label": "Your Jungle Strike ROM, USA release (.sfc or .smc)",
+      "formats": [{ "type": "file", "extensions": ["sfc", "smc"] }],
+      "dumps": [{ "name": "USA", "size": 2097152, "crc32": "335487e5" }]
+    },
+    {
+      "id": "urban",
+      "label": "Your Urban Strike ROM, USA release (.sfc or .smc)",
+      "formats": [{ "type": "file", "extensions": ["sfc", "smc"] }],
+      "dumps": [{ "name": "USA", "size": 2097152, "crc32": "b9bf7990" }]
+    }
+  ],
+  "games": [
+    { "id": "desert", "name": "Desert Strike: Return to the Gulf", "console": "snes", "args": ["--game=1", "--rom-ds={input:desert}"], "inputs": ["desert"], "saves": ["{data}/ds.state"] },
+    { "id": "jungle", "name": "Jungle Strike", "console": "snes", "args": ["--game=2", "--rom-js={input:jungle}"], "inputs": ["jungle"], "saves": ["{data}/js.state"] },
+    { "id": "urban", "name": "Urban Strike", "console": "snes", "args": ["--game=3", "--rom-us={input:urban}"], "inputs": ["urban"], "saves": ["{data}/us.state"] }
+  ],
+  "start": { "program": ["StrikeCollection.exe"], "args": ["--data={data}"] },
+  "prepare": {
+    "program": ["StrikeCollection.exe"],
+    "args": ["--prepare", "--data={data}", "--rom-ds={input:desert}", "--rom-js={input:jungle}", "--rom-us={input:urban}"],
+    "label": "Recompiling the game from your ROM",
+    "done": ["{data}/build/ready.txt"]
+  },
+  "system": { "windows": { "version": "10", "graphics": { "opengl": "3.3" } } },
+  "folders": {
+    "logs": [{ "path": "{data}/logs" }],
+    "screenshots": [{ "path": "{data}/screenshots" }]
+  },
+  "actions": [{ "id": "screenshots", "label": "Open Screenshots Folder", "open": "screenshots" }],
+  "config": [{ "format": "ini", "file": [{ "path": "{data}/strikecollection.ini" }] }],
+  "settings": [
+    {
+      "id": "fullscreen", "label": "Full Screen", "group": "Display",
+      "help": "F11 or Alt+Enter switches in the game too.",
+      "choices": [
+        { "label": "Off", "set": { "options/fullscreen": "0" } },
+        { "label": "On", "set": { "options/fullscreen": "1" } }
+      ],
+      "defaults": { "options/fullscreen": "1" }
+    },
+    {
+      "id": "fsmode", "label": "Full Screen Type", "group": "Display",
+      "help": "Exclusive lets you pick the resolution and refresh rate.",
+      "when": { "options/fullscreen": "1" },
+      "choices": [
+        { "label": "Borderless", "set": { "options/fullscreen_mode": "0" } },
+        { "label": "Exclusive", "set": { "options/fullscreen_mode": "1" } }
+      ],
+      "defaults": { "options/fullscreen_mode": "1" }
+    },
+    {
+      "id": "fsres", "label": "Exclusive Resolution", "group": "Display",
+      "when": { "options/fullscreen": "1", "options/fullscreen_mode": "1" },
+      "choices": [
+        { "label": "Desktop", "set": { "options/fullscreen_resolution": "0" } },
+        { "label": "1920x1080", "set": { "options/fullscreen_resolution": "1" } },
+        { "label": "2560x1440", "set": { "options/fullscreen_resolution": "2" } },
+        { "label": "3840x2160", "set": { "options/fullscreen_resolution": "3" } }
+      ],
+      "defaults": { "options/fullscreen_resolution": "0" }
+    },
+    {
+      "id": "fsrate", "label": "Exclusive Refresh Rate", "group": "Display",
+      "when": { "options/fullscreen": "1", "options/fullscreen_mode": "1" },
+      "choices": [
+        { "label": "Desktop", "set": { "options/refresh_rate": "0" } },
+        { "label": "60 Hz", "set": { "options/refresh_rate": "1" } },
+        { "label": "120 Hz", "set": { "options/refresh_rate": "2" } },
+        { "label": "144 Hz", "set": { "options/refresh_rate": "3" } },
+        { "label": "240 Hz", "set": { "options/refresh_rate": "4" } }
+      ],
+      "defaults": { "options/refresh_rate": "0" }
+    },
+    {
+      "id": "window", "label": "Window Size", "group": "Display",
+      "when": { "options/fullscreen": "0" },
+      "choices": [
+        { "label": "1x", "set": { "options/window_scale": "1" } },
+        { "label": "2x", "set": { "options/window_scale": "2" } },
+        { "label": "3x", "set": { "options/window_scale": "3" } },
+        { "label": "4x", "set": { "options/window_scale": "4" } },
+        { "label": "5x", "set": { "options/window_scale": "5" } },
+        { "label": "6x", "set": { "options/window_scale": "6" } },
+        { "label": "7x", "set": { "options/window_scale": "7" } },
+        { "label": "8x", "set": { "options/window_scale": "8" } }
+      ],
+      "defaults": { "options/window_scale": "4" }
+    },
+    {
+      "id": "vsync", "label": "V-Sync", "group": "Display",
+      "choices": [
+        { "label": "Off", "set": { "options/vsync": "0" } },
+        { "label": "On", "set": { "options/vsync": "1" } }
+      ],
+      "defaults": { "options/vsync": "1" }
+    },
+    {
+      "id": "aspect", "label": "Aspect Ratio", "group": "Display",
+      "choices": [
+        { "label": "4:3 (original TV)", "set": { "options/aspect": "0" } },
+        { "label": "Square pixels", "set": { "options/aspect": "1" } },
+        { "label": "Stretch", "set": { "options/aspect": "2" } }
+      ],
+      "defaults": { "options/aspect": "0" }
+    },
+    {
+      "id": "border", "label": "Border", "group": "Display",
+      "help": "Fills the sides of the 4:3 picture.",
+      "choices": [
+        { "label": "Black", "set": { "options/border": "0" } },
+        { "label": "Blurred game image", "set": { "options/border": "1" } }
+      ],
+      "defaults": { "options/border": "1" }
+    },
+    {
+      "id": "renderres", "label": "Render Resolution", "group": "Display",
+      "help": "What the screen effects are drawn at.",
+      "advanced": true,
+      "choices": [
+        { "label": "Window size", "set": { "options/render_resolution": "0" } },
+        { "label": "1080p", "set": { "options/render_resolution": "1" } },
+        { "label": "1440p", "set": { "options/render_resolution": "2" } },
+        { "label": "4K", "set": { "options/render_resolution": "3" } }
+      ],
+      "defaults": { "options/render_resolution": "0" }
+    },
+    {
+      "id": "pacing", "label": "Frame Pacing", "group": "Display",
+      "help": "Auto gives even motion on 60, 120, 180 and 240 Hz.",
+      "advanced": true,
+      "choices": [
+        { "label": "Auto", "set": { "options/sync_mode": "0" } },
+        { "label": "Timed (any refresh rate)", "set": { "options/sync_mode": "1" } }
+      ],
+      "defaults": { "options/sync_mode": "0" }
+    },
+    {
+      "id": "hz", "label": "120 Hz and Up", "group": "Display",
+      "help": "What the extra refreshes show.",
+      "advanced": true,
+      "choices": [
+        { "label": "Repeat frames", "set": { "options/high_refresh_mode": "0" } },
+        { "label": "Black frame insertion", "set": { "options/high_refresh_mode": "1" } },
+        { "label": "Frame blending", "set": { "options/high_refresh_mode": "2" } }
+      ],
+      "defaults": { "options/high_refresh_mode": "0" }
+    },
+    {
+      "id": "integer", "label": "Integer Scaling", "group": "Display",
+      "advanced": true,
+      "choices": [
+        { "label": "Off", "set": { "options/integer_scale": "0" } },
+        { "label": "On", "set": { "options/integer_scale": "1" } }
+      ],
+      "defaults": { "options/integer_scale": "0" }
+    },
+    {
+      "id": "fps", "label": "Show FPS", "group": "Display",
+      "advanced": true,
+      "choices": [
+        { "label": "Off", "set": { "options/show_fps": "0" } },
+        { "label": "On", "set": { "options/show_fps": "1" } }
+      ],
+      "defaults": { "options/show_fps": "0" }
+    },
+    {
+      "id": "widescreen", "label": "Widescreen", "group": "Enhancements",
+      "help": "Extended view shows more of the map at the sides.",
+      "choices": [
+        { "label": "Off (4:3)", "set": { "options/widescreen": "0" } },
+        { "label": "Extended view", "set": { "options/widescreen": "1" } },
+        { "label": "Stretch", "set": { "options/widescreen": "2" } },
+        { "label": "Zoom (crop)", "set": { "options/widescreen": "3" } }
+      ],
+      "defaults": { "options/widescreen": "0" }
+    },
+    {
+      "id": "wideshape", "label": "Widescreen Shape", "group": "Enhancements",
+      "choices": [
+        { "label": "16:9", "set": { "options/widescreen_16_10": "0" } },
+        { "label": "16:10", "set": { "options/widescreen_16_10": "1" } }
+      ],
+      "defaults": { "options/widescreen_16_10": "0" }
+    },
+    {
+      "id": "smooth", "label": "Smooth Scrolling", "group": "Enhancements",
+      "help": "Evens out the games' jerky scrolling.",
+      "choices": [
+        { "label": "Off", "set": { "options/smooth_scrolling": "0" } },
+        { "label": "On", "set": { "options/smooth_scrolling": "1" } }
+      ],
+      "defaults": { "options/smooth_scrolling": "1" }
+    },
+    {
+      "id": "hud", "label": "Stats HUD", "group": "Enhancements",
+      "help": "Fuel, armor, load, lives and ammo along the top, in all three games.",
+      "choices": [
+        { "label": "Off", "set": { "options/desert_strike_hud": "0" } },
+        { "label": "On", "set": { "options/desert_strike_hud": "1" } }
+      ],
+      "defaults": { "options/desert_strike_hud": "0" }
+    },
+    {
+      "id": "flicker", "label": "Remove Sprite Flicker", "group": "Enhancements",
+      "choices": [
+        { "label": "Off", "set": { "options/no_sprite_limit": "0" } },
+        { "label": "On", "set": { "options/no_sprite_limit": "1" } }
+      ],
+      "defaults": { "options/no_sprite_limit": "1" }
+    },
+    {
+      "id": "slowdown", "label": "Remove Slowdown", "group": "Enhancements",
+      "help": "Extra CPU time each frame, so busy scenes stay at full speed.",
+      "choices": [
+        { "label": "Off (original)", "set": { "options/overclock": "0" } },
+        { "label": "2x CPU", "set": { "options/overclock": "1" } },
+        { "label": "3x CPU", "set": { "options/overclock": "2" } },
+        { "label": "4x CPU", "set": { "options/overclock": "3" } }
+      ],
+      "defaults": { "options/overclock": "1" }
+    },
+    {
+      "id": "shader", "label": "Screen Type", "group": "Screen Effects",
+      "choices": [
+        { "label": "Clean", "set": { "options/shader": "0" } },
+        { "label": "CRT aperture grille", "set": { "options/shader": "1" } },
+        { "label": "CRT slot mask", "set": { "options/shader": "2" } },
+        { "label": "CRT shadow mask", "set": { "options/shader": "3" } },
+        { "label": "Scanlines", "set": { "options/shader": "4" } },
+        { "label": "LCD grid", "set": { "options/shader": "5" } },
+        { "label": "Composite video", "set": { "options/shader": "6" } }
+      ],
+      "defaults": { "options/shader": "0" }
+    },
+    {
+      "id": "filter", "label": "Upscaling Filter", "group": "Screen Effects",
+      "choices": [
+        { "label": "Nearest", "set": { "options/filter": "0" } },
+        { "label": "Sharp bilinear", "set": { "options/filter": "1" } },
+        { "label": "Bilinear", "set": { "options/filter": "2" } },
+        { "label": "Scale2x smooth", "set": { "options/filter": "3" } }
+      ],
+      "defaults": { "options/filter": "1" }
+    },
+    {
+      "id": "scanlines", "label": "Scanlines", "group": "Screen Effects",
+      "advanced": true,
+      "slider": { "key": "options/scanlines", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "options/scanlines": "55" }
+    },
+    {
+      "id": "mask", "label": "Phosphor Mask", "group": "Screen Effects",
+      "help": "Best at 1440p or 4K.",
+      "advanced": true,
+      "slider": { "key": "options/mask", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "options/mask": "35" }
+    },
+    {
+      "id": "curvature", "label": "Curvature", "group": "Screen Effects",
+      "advanced": true,
+      "slider": { "key": "options/curvature", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "options/curvature": "0" }
+    },
+    {
+      "id": "bloom", "label": "Bloom", "group": "Screen Effects",
+      "advanced": true,
+      "slider": { "key": "options/bloom", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "options/bloom": "25" }
+    },
+    {
+      "id": "vignette", "label": "Vignette", "group": "Screen Effects",
+      "advanced": true,
+      "slider": { "key": "options/vignette", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "options/vignette": "15" }
+    },
+    {
+      "id": "audio", "label": "Sound", "group": "Audio",
+      "choices": [
+        { "label": "Off", "set": { "options/audio": "0" } },
+        { "label": "On", "set": { "options/audio": "1" } }
+      ],
+      "defaults": { "options/audio": "1" }
+    },
+    {
+      "id": "volume", "label": "Volume", "group": "Audio",
+      "slider": { "key": "options/volume", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "options/volume": "80" }
+    },
+    {
+      "id": "latency", "label": "Audio Latency", "group": "Audio",
+      "help": "Raise it if the sound crackles.",
+      "advanced": true,
+      "choices": [
+        { "label": "Low (25 ms)", "set": { "options/audio_latency": "0" } },
+        { "label": "Normal (45 ms)", "set": { "options/audio_latency": "1" } },
+        { "label": "Safe (90 ms)", "set": { "options/audio_latency": "2" } }
+      ],
+      "defaults": { "options/audio_latency": "1" }
+    }
+  ]
+}
