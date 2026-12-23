@@ -1,5 +1,7 @@
 # Strike Series SNES Collection
 
+<a href="https://recomplauncher.com/game/strikeseriessnes-pc-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 An unofficial PC port of the three SNES Strike games, made by static recompilation from your own ROM dumps:
 
 - Desert Strike: Return to the Gulf (1992)
