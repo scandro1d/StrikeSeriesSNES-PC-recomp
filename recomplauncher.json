@@ -23,9 +23,9 @@
     }
   ],
   "games": [
-    { "id": "desert", "name": "Desert Strike: Return to the Gulf", "console": "snes", "args": ["--game=1", "--rom-ds={input:desert}"], "inputs": ["desert"], "saves": ["{data}/ds.state"] },
-    { "id": "jungle", "name": "Jungle Strike", "console": "snes", "args": ["--game=2", "--rom-js={input:jungle}"], "inputs": ["jungle"], "saves": ["{data}/js.state"] },
-    { "id": "urban", "name": "Urban Strike", "console": "snes", "args": ["--game=3", "--rom-us={input:urban}"], "inputs": ["urban"], "saves": ["{data}/us.state"] }
+    { "id": "desert", "name": "Desert Strike: Return to the Gulf", "console": "snes", "args": ["--game=1", "--rom-ds={input:desert}"], "inputs": ["desert"], "saves": ["{data}/ds.state"], "opens": "game" },
+    { "id": "jungle", "name": "Jungle Strike", "console": "snes", "args": ["--game=2", "--rom-js={input:jungle}"], "inputs": ["jungle"], "saves": ["{data}/js.state"], "opens": "game" },
+    { "id": "urban", "name": "Urban Strike", "console": "snes", "args": ["--game=3", "--rom-us={input:urban}"], "inputs": ["urban"], "saves": ["{data}/us.state"], "opens": "game" }
   ],
   "start": { "program": ["StrikeCollection.exe"], "args": ["--data={data}"] },
   "prepare": {
