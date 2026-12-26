@@ -1,5 +1,7 @@
 # Strike Series SNES Collection
 
+<a href="https://recomplauncher.com/game/strikeseriessnes-pc-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 An unofficial PC port of the three SNES Strike games, made by static recompilation from your own ROM dumps:
 
 - Desert Strike: Return to the Gulf (1992)
@@ -42,6 +44,14 @@ The build needs Python 3 and Visual Studio Build Tools ("Desktop development wit
 
 `build.bat` does the same thing without the window (ROM paths from `roms.txt`, otherwise the usual file names in this folder). `tools\builder\build_builder.bat` rebuilds builder.exe. `tools\make_release.ps1` packs the release zip (no ROMs) into `release\`.
 
+### From a launcher
+
+The release zip also has a ready `StrikeCollection.exe` without any game's code in it, for launchers that read `recomplauncher.json`. They run its setup step, which needs nothing installed and no internet:
+
+`StrikeCollection.exe --prepare --data=DIR --rom-ds=ROM --rom-js=ROM --rom-us=ROM` (any of the three ROMs)
+
+It checks each ROM, runs `tools\recomp.py` with the Python in `tools\python`, compiles the result with TinyCC (`tools\tcc`) into `DIR\build`, and prints `progress <0-1> <text>` lines. `--data=DIR --game=N --rom-ds=ROM` (or `js`, `us`) then starts game N with its settings, save states, screenshots and logs in DIR. `RECOMPLAUNCHER_DATA` sets the same folder. Without these, nothing changes: `StrikeCollection.exe` shows the games as not built until you run builder.exe.
+
 ## Playing
 
 The launcher shows the three games. Click the box art or the title, or use the arrows and Enter (or the D-pad and A), to start a game. The **Settings** button below the games opens settings that apply to all three games; that menu also has Restart and Quit. The **Covers** button switches between the original box art and the alternative covers in the `altcovers` folder (the choice is remembered).
@@ -64,7 +74,7 @@ Enhancements:
 - **Remove slowdown:** gives the CPU up to 4x its time per frame.
 - **Remapping:** keyboard (two keys per button) and gamepad for both players, turbo buttons, and hotkeys for save/load state, fast forward, rewind and screenshots.
 
-Settings are saved in `strikecollection.ini`. Save states and screenshots are kept next to the exe.
+Settings are saved in `strikecollection.ini`. Save states and screenshots are kept next to the exe. Each game has one save state (`ds.state`, `js.state`, `us.state`). They still load after the games are recompiled; if a new version changes what a state holds, the game says so and leaves the old file alone until you save again.
 
 ## Notes
 
@@ -73,4 +83,4 @@ Settings are saved in `strikecollection.ini`. Save states and screenshots are ke
 
 ## License
 
-The source code is under the MIT License (see `LICENSE`). SDL2 in `third_party\SDL2` keeps its own zlib license (`COPYING.txt`). Desert Strike, Jungle Strike and Urban Strike belong to Electronic Arts; no game data is included, and you need your own ROMs.
+The source code is under the MIT License (see `LICENSE`). SDL2 in `third_party\SDL2` keeps its own zlib license (`COPYING.txt`). The release zip also has Python in `tools\python` (PSF license, `LICENSE.txt`) and TinyCC in `tools\tcc` (LGPL 2.1, `COPYING`, with its source `tcc-0.9.27.tar.bz2`). Desert Strike, Jungle Strike and Urban Strike belong to Electronic Arts; no game data is included, and you need your own ROMs.

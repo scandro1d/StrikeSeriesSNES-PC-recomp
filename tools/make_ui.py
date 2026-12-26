@@ -7,7 +7,8 @@ building; without a ROM the collection falls back to its plain 5x7 font / no cli
   click  Urban Strike's menu blip: its sound chip's voice 7 when an option is chosen (recorded
          headless around frame 1640)
 
-usage: python tools\make_ui.py EXE DESERT_STRIKE_ROM URBAN_STRIKE_ROM   (a missing ROM: "-")
+usage: python tools\make_ui.py EXE DESERT_STRIKE_ROM URBAN_STRIKE_ROM [OUT]   (a missing ROM: "-")
+       with OUT the file goes there, and what is not made now is kept from the OUT already there
 file:  "SUI1", u8 count, chars, then per glyph u8 x0, u8 w, u32 rows[16] (2 bits per pixel,
        leftmost pixel in the top bits); then u32 rate, u32 samples, int16 mono samples
 """
@@ -92,6 +93,17 @@ def make_click(exe, rom, tmp):
     return struct.pack('<II', 48000, n) + array.array('h', clip).tobytes()
 
 
+def old_parts(path):
+    """the font and click of an existing strike_ui.bin (None for one it does not have)"""
+    try:
+        d = open(path, 'rb').read()
+    except OSError:
+        return None, None
+    if len(d) < 13 or d[:4] != b'SUI1': return None, None
+    end = 5 + d[4] * 67
+    return (d[5 + d[4]:end] if d[4] == len(CHARS) else None), (d[end:] if len(d) > end + 8 else None)
+
+
 def main():
     exe, ds, us = sys.argv[1:4]
     exe = os.path.abspath(exe)
@@ -102,6 +114,10 @@ def main():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     path = os.path.join(os.path.dirname(exe), 'strike_ui.bin')
+    if len(sys.argv) > 4:
+        path = sys.argv[4]
+        old_font, old_click = old_parts(path)
+        font, click = font or old_font, click or old_click
     with open(path, 'wb') as f:
         f.write(b'SUI1')
         if font:

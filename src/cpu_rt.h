@@ -23,8 +23,11 @@ typedef struct RecompEntry {
   BlockFn fn;
 } RecompEntry;
 
-extern Cpu65816 g_cpu;
 #define C g_cpu
+#ifdef STRIKE_GAME_DLL
+#include "game_host.h"
+#else
+extern Cpu65816 g_cpu;
 // memory: 8 KB pages of the 24-bit address space, NULL = I/O or nothing (goes to the bus)
 extern const uint8_t* g_rdPage[2048];
 extern uint8_t* g_wrPage[2048];
@@ -47,6 +50,7 @@ void rt_grant_time(int lines);
 void rt_grant_end(void);
 void ws_us_window(void);
 void ws_us_step(int step);
+#endif
 
 #define CYC(n) (g_cyc += (n) * g_speed)
 #define EVT() (g_cyc >= g_evt)
